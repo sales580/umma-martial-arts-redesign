@@ -74,7 +74,7 @@
       if (vGrid) vGrid.hidden = name !== 'grid'; if (vList) vList.hidden = name !== 'list';
     }
     tabs.forEach(function (t) { t.addEventListener('click', function () { setView(t.getAttribute('data-view')); }); });
-    setView(window.innerWidth < 900 ? 'list' : 'grid');
+    setView('list');
 
     // dates, today, now line
     var now = torontoNow(), mon = addDays(now.y, now.m, now.d, 1 - now.dow), sun = addDays(mon.y, mon.m, mon.d, 6);
@@ -129,6 +129,8 @@
       var ce = centresById[id]; if (!ce) return;
       pins.forEach(function (p) { p.classList.toggle('is-sel', p.getAttribute('data-id') === id); });
       picks.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pick') === id ? 'true' : 'false'); });
+      var gm = $('[data-gmap]', root);
+      if (gm && root._gmReady) { var src = 'https://www.google.com/maps?q=' + ce.lat + ',' + ce.lng + '+(' + encodeURIComponent(ce.name) + ')&z=15&output=embed'; if (gm.getAttribute('src') !== src) gm.setAttribute('src', src); }
       var ph = f('photo');
       if (ph) { ph.className = 'mp-photo' + (ce.photo ? '' : ' is-empty'); ph.innerHTML = (ce.photo ? '<img src="' + ce.photo + '" alt="' + esc(ce.alt) + '" width="900" height="1125">' : '') + (ce.logo ? '<span class="mp-logo ' + (ce.logoCls || '') + '"><img src="' + ce.logo + '" alt="' + esc(ce.short) + ' logo" width="160" height="160"></span>' : (ce.photo ? '' : '<img src="umma-logo-white.png" alt="" width="300" height="259">')); }
       f('area').textContent = ce.area; f('name').textContent = ce.name; f('addr').textContent = ce.addr; f('dir').href = ce.map;
@@ -155,7 +157,13 @@
       }, function () { msg.textContent = 'Location is off or not available here. Pick a pin instead.'; }, { timeout: 8000 });
     });
     var h = location.hash.replace('#', '');
-    select(centresById[h] ? h : (pins[0] && pins[0].getAttribute('data-id')));
+    if (centresById[h]) root._gmReady = true;
+    select(centresById[h] ? h : (pins[0] ? pins[0].getAttribute('data-id') : DATA.centres[0].id));
+    root._gmReady = true;
+    var gall = $('[data-gall]', root), gmf = $('[data-gmap]', root);
+    if (gall && gmf) gall.addEventListener('click', function () { gmf.setAttribute('src', gmf.getAttribute('data-all')); });
+    function startMap() { if (gmf && !gmf.getAttribute('src')) gmf.setAttribute('src', gmf.getAttribute('data-all')); }
+    if (document.readyState === 'complete') startMap(); else window.addEventListener('load', startMap);
   }
   $$('[data-map]').forEach(initMap);
 
@@ -177,6 +185,11 @@
       if (copy) copy.setAttribute('data-copy', text);
     }
     form.addEventListener('input', build); form.addEventListener('change', build);
+    if (link) link.addEventListener('click', function (e) {
+      var n = form.querySelector('[name="name"]');
+      if (n && !n.value.trim()) { e.preventDefault(); n.setAttribute('aria-invalid', 'true'); n.focus(); if (preview) preview.textContent = 'Please add your name first.'; }
+      else if (n) n.removeAttribute('aria-invalid');
+    });
     form.addEventListener('submit', function (e) { e.preventDefault(); build(); });
     build();
   });
