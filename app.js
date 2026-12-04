@@ -129,8 +129,7 @@
       var ce = centresById[id]; if (!ce) return;
       pins.forEach(function (p) { p.classList.toggle('is-sel', p.getAttribute('data-id') === id); });
       picks.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pick') === id ? 'true' : 'false'); });
-      var gm = $('[data-gmap]', root);
-      if (gm && root._gmReady) { var src = 'https://www.google.com/maps?q=' + ce.lat + ',' + ce.lng + '+(' + encodeURIComponent(ce.name) + ')&z=15&output=embed'; if (gm.getAttribute('src') !== src) gm.setAttribute('src', src); }
+      if (root._mapSel) root._mapSel(id);
       var ph = f('photo');
       if (ph) { ph.className = 'mp-photo' + (ce.photo ? '' : ' is-empty'); ph.innerHTML = (ce.photo ? '<img src="' + ce.photo + '" alt="' + esc(ce.alt) + '" width="900" height="1125">' : '') + (ce.logo ? '<span class="mp-logo ' + (ce.logoCls || '') + '"><img src="' + ce.logo + '" alt="' + esc(ce.short) + ' logo" width="160" height="160"></span>' : (ce.photo ? '' : '<img src="umma-logo-white.png" alt="" width="300" height="259">')); }
       f('area').textContent = ce.area; f('name').textContent = ce.name; f('addr').textContent = ce.addr; f('dir').href = ce.map;
@@ -159,11 +158,40 @@
     var h = location.hash.replace('#', '');
     if (centresById[h]) root._gmReady = true;
     select(centresById[h] ? h : (pins[0] ? pins[0].getAttribute('data-id') : DATA.centres[0].id));
-    root._gmReady = true;
-    var gall = $('[data-gall]', root), gmf = $('[data-gmap]', root);
-    if (gall && gmf) gall.addEventListener('click', function () { gmf.setAttribute('src', gmf.getAttribute('data-all')); });
-    function startMap() { if (gmf && !gmf.getAttribute('src')) gmf.setAttribute('src', gmf.getAttribute('data-all')); }
-    if (document.readyState === 'complete') startMap(); else window.addEventListener('load', startMap);
+    // free map (Leaflet + OpenStreetMap): our own pins; a pin click fills the panel on the right, nothing pops up on the map
+    var box = $('[data-lmap]', root), gall = $('[data-gall]', root), firstId = (panel && $('[data-mp="name"]', panel)) ? (centresById[h] ? h : DATA.centres[0].id) : null;
+    function startMap() {
+      if (!box || !window.L || root._lmap) return;
+      var map = L.map(box, { scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, attributionControl: false });
+      L.control.attribution({ prefix: false }).addTo(map);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+      var marks = {}, pts = [];
+      DATA.centres.forEach(function (ce) {
+        var icon = L.divIcon({ className: 'lpin', html: '<span class="lpin-body"></span>', iconSize: [30, 42], iconAnchor: [15, 42] });
+        var m = L.marker([ce.lat, ce.lng], { icon: icon, title: ce.name, alt: ce.name, keyboard: true, riseOnHover: true }).addTo(map);
+        m.bindTooltip(ce.short, { direction: 'top', offset: [0, -40], className: 'lpin-tip' });
+        m.on('click', function () {
+          root._noMove = true; select(ce.id); root._noMove = false;
+          if (window.innerWidth < 900 && panel) panel.scrollIntoView({ block: 'start' });
+        });
+        marks[ce.id] = m; pts.push([ce.lat, ce.lng]);
+      });
+      var all = L.latLngBounds(pts).pad(0.06);
+      // open on the Toronto area (centres within 70 km of downtown) so the city pins are not crowded; Show all nine adds Caledonia
+      var gta = DATA.centres.filter(function (ce) { var dx = (ce.lng + 79.38) * 80.4, dy = (ce.lat - 43.65) * 111.2; return Math.sqrt(dx * dx + dy * dy) < 70; });
+      map.fitBounds(gta.length > 1 ? L.latLngBounds(gta.map(function (ce) { return [ce.lat, ce.lng]; })).pad(0.12) : all, { animate: false });
+      root._lmap = map;
+      root._mapSel = function (id) {
+        Object.keys(marks).forEach(function (k) { var el = marks[k].getElement(); if (el) el.classList.toggle('is-sel', k === id); marks[k].setZIndexOffset(k === id ? 1000 : 0); });
+        if (!root._noMove && root._lmapReady) { var ce = centresById[id]; map.setView([ce.lat, ce.lng], Math.max(map.getZoom(), 13), { animate: false }); }
+      };
+      if (gall) gall.addEventListener('click', function () { map.fitBounds(all, { animate: false }); });
+      var sel = $('[aria-pressed="true"][data-pick]');
+      root._mapSel(sel ? sel.getAttribute('data-pick') : firstId);
+      root._lmapReady = true;
+      if (centresById[h]) root._mapSel(h);
+    }
+    if (window.L) startMap(); else window.addEventListener('load', startMap);
   }
   $$('[data-map]').forEach(initMap);
 

@@ -777,6 +777,18 @@ ul,ol{margin:0;padding:0}
 @keyframes jab-hit{0%,22%{opacity:0;transform:scale(.2)}28%{opacity:1;transform:scale(1)}40%{opacity:0;transform:scale(1.7)}52%{opacity:.9;transform:scale(.8)}66%,100%{opacity:0;transform:scale(1.5)}}
 .brand-text{transform-origin:0 60%}
 @media (max-width:700px){.brand::after{left:44px}}
+/* free map: our own filled pins (gold = the centre shown on the right) */
+.lmap-box{isolation:isolate;z-index:0}
+.lmap{position:absolute;inset:0;background:var(--map-land)}
+.lmap .leaflet-control-attribution{font-size:11px}
+.lpin{background:none;border:0}
+.lpin-body{display:block;width:30px;height:30px;margin:2px 0 0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--brand);
+  box-shadow:0 3px 8px rgba(0,0,0,.35);border:3px solid #fff}
+.lpin-body::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff}
+.lpin.is-sel .lpin-body{background:var(--gold);border-color:var(--deep);transform:rotate(-45deg) scale(1.25)}
+.lpin.is-sel .lpin-body::after{background:var(--deep)}
+.lpin:hover .lpin-body,.lpin:focus-visible .lpin-body{background:var(--gold)}
+.lpin-tip{font:600 .9rem/1.2 var(--f-body);border-radius:10px;padding:5px 10px}
 /* who teaches each class */
 .slot .tch{display:block;font-size:.9rem;color:var(--ink-2);margin-top:2px}
 .tch-in{color:var(--ink-2)}
