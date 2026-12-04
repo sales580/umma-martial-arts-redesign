@@ -754,6 +754,29 @@ ul,ol{margin:0;padding:0}
 .mo[href$="#arrashaad"] .mo-pic{object-position:50% 30%}
 .mp-photo:not(.is-empty)>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 68%}
 .mp-photo:not(.is-empty)>img[src*="ai-card-alezz"]{object-position:50% 42%}   /* keep the heads of the row in view */
+/* logo hover: a one-two punch (the only motion on the site; !important beats the v3 'no motion' rule). The emblem winds up, jabs toward the name, the name rocks back, a gold impact ring flashes. Once per hover. */
+.brand{position:relative}
+.brand .brand-logo{transform-origin:30% 60%}
+.brand::after{content:"";position:absolute;left:52px;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  background:radial-gradient(circle,rgba(233,180,58,.85) 0 30%,rgba(233,180,58,.35) 45%,transparent 70%);opacity:0;transform:scale(.2);pointer-events:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .brand:hover .brand-logo,.brand:focus-visible .brand-logo{animation:logo-jab .72s cubic-bezier(.3,.7,.3,1) 1!important}
+  .brand:hover .brand-text,.brand:focus-visible .brand-text{animation:name-knock .72s ease-out 1!important}
+  .brand:hover::after,.brand:focus-visible::after{animation:jab-hit .72s ease-out 1!important}
+}
+@keyframes logo-jab{
+  0%{transform:none}
+  14%{transform:translateX(-5px) rotate(-8deg) scale(.96)}
+  26%{transform:translateX(12px) rotate(4deg) scale(1.14)}
+  40%{transform:translateX(-2px) rotate(-3deg) scale(1)}
+  54%{transform:translateX(9px) rotate(3deg) scale(1.1)}
+  70%{transform:translateX(-1px) rotate(-1deg)}
+  100%{transform:none}
+}
+@keyframes name-knock{0%,24%{transform:none}30%{transform:translateX(5px) rotate(1.5deg)}42%{transform:translateX(-1px)}56%{transform:translateX(4px) rotate(1deg)}70%,100%{transform:none}}
+@keyframes jab-hit{0%,22%{opacity:0;transform:scale(.2)}28%{opacity:1;transform:scale(1)}40%{opacity:0;transform:scale(1.7)}52%{opacity:.9;transform:scale(.8)}66%,100%{opacity:0;transform:scale(1.5)}}
+.brand-text{transform-origin:0 60%}
+@media (max-width:700px){.brand::after{left:44px}}
 /* who teaches each class */
 .slot .tch{display:block;font-size:.9rem;color:var(--ink-2);margin-top:2px}
 .tch-in{color:var(--ink-2)}
