@@ -101,7 +101,7 @@
       var c = classesById[id]; if (!c || !detail) return; var ce = centresById[c.centre], day = DATA.days[c.day - 1];
       evs.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === id ? 'true' : 'false'); });
       set('time', fmt12(c.start) + ' to ' + fmt12(c.end)); set('day', day + 's, every week');
-      set('tag', '<span class="tag tag-' + c.kind + '">' + esc(c.label) + '</span>'); set('centre', esc(ce.name)); set('addr', esc(ce.addr) + ' (' + esc(ce.area) + ')');
+      set('tag', '<span class="tag tag-' + c.kind + '">' + esc(c.label) + '</span>' + (c.teacher ? ' <span class="tch-in">with ' + esc(c.teacher) + '</span>' : '')); set('centre', esc(ce.name)); set('addr', esc(ce.addr) + ' (' + esc(ce.area) + ')');
       $('[data-cd="dir"]', detail).href = ce.map;
       $('[data-cd="wa"]', detail).href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent("Salaam, I'd like to join the " + c.label + ' at ' + ce.name + ' on ' + day + ' at ' + fmt12(c.start) + '.');
       $('[data-cd="gcal"]', detail).href = gcalUrl(c, ce);
@@ -136,7 +136,7 @@
       f('area').textContent = ce.area; f('name').textContent = ce.name; f('addr').textContent = ce.addr; f('dir').href = ce.map;
       f('wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent("Salaam, I'd like to try UMMA at " + ce.short);
       var list = DATA.classes.filter(function (c) { return c.centre === id; }).sort(function (a, b) { return a.day - b.day || (a.start < b.start ? -1 : 1); });
-      f('classes').innerHTML = list.map(function (c) { return '<li><b>' + DATA.days[c.day - 1].slice(0, 3) + '</b><span>' + fmt12(c.start).replace(' ', '') + '–' + fmt12(c.end) + ' &middot; ' + esc(c.label) + '</span></li>'; }).join('');
+      f('classes').innerHTML = list.map(function (c) { return '<li><b>' + DATA.days[c.day - 1].slice(0, 3) + '</b><span>' + fmt12(c.start).replace(' ', '') + '–' + fmt12(c.end) + ' &middot; ' + esc(c.label) + (c.teacher ? ' &middot; ' + esc(c.teacher) : '') + '</span></li>'; }).join('');
     }
     pins.forEach(function (p) {
       p.addEventListener('click', function () { select(p.getAttribute('data-id')); });
