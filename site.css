@@ -758,10 +758,11 @@ ul,ol{margin:0;padding:0}
 .slot .tch{display:block;font-size:.9rem;color:var(--ink-2);margin-top:2px}
 .tch-in{color:var(--ink-2)}
 .people4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.person{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 22px 20px}
-.person h3{font-size:1.5rem;margin:0 0 10px}
-.person ul{list-style:none;display:grid;gap:8px;margin:0;padding:0;font-size:.98rem}
-.person li b{display:block}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 22px 20px;align-self:start;text-align:left}
+.tcard h3{font-size:1.5rem;margin:0 0 8px}
+.tcard .tnote{font-size:.92rem;color:var(--ink-2);margin:0 0 12px}
+.tcard ul{list-style:none;display:grid;gap:8px;margin:0;padding:0;font-size:.98rem}
+.tcard li b{display:block}
 @media (max-width:900px){.people4{grid-template-columns:1fr}}
 /* three price cards across on a computer; the third is the family price */
 @media (min-width:901px){.plans{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}}
