@@ -754,12 +754,6 @@ ul,ol{margin:0;padding:0}
 .mo[href$="#arrashaad"] .mo-pic{object-position:50% 30%}
 .mp-photo:not(.is-empty)>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 68%}
 .mp-photo:not(.is-empty)>img[src*="ai-card-alezz"]{object-position:50% 42%}   /* keep the heads of the row in view */
-/* eight centres (Al-Ezz paused): two even rows of four cards and four buttons on a computer */
-@media (min-width:901px){
-  .mosaic{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px;margin-inline:auto}
-  .mosaic .mo,.mosaic .mo:nth-child(6){grid-column:auto}
-  .mp-picks{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
 /* who teaches each class */
 .slot .tch{display:block;font-size:.9rem;color:var(--ink-2);margin-top:2px}
 .tch-in{color:var(--ink-2)}
