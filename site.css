@@ -754,29 +754,47 @@ ul,ol{margin:0;padding:0}
 .mo[href$="#arrashaad"] .mo-pic{object-position:50% 30%}
 .mp-photo:not(.is-empty)>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 68%}
 .mp-photo:not(.is-empty)>img[src*="ai-card-alezz"]{object-position:50% 42%}   /* keep the heads of the row in view */
-/* logo hover: a one-two punch (the only motion on the site; !important beats the v3 'no motion' rule). The emblem winds up, jabs toward the name, the name rocks back, a gold impact ring flashes. Once per hover. */
-.brand{position:relative}
-.brand .brand-logo{transform-origin:30% 60%}
-.brand::after{content:"";position:absolute;left:52px;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
-  background:radial-gradient(circle,rgba(233,180,58,.85) 0 30%,rgba(233,180,58,.35) 45%,transparent 70%);opacity:0;transform:scale(.2);pointer-events:none}
+/* Logo: bigger in the header and footer. On hover the fist in the middle punches forward (grows toward you) and the name
+   inside it, أمة, flashes gold; the word UMMA beside it rocks back. Once per hover, mouse only, none for reduced motion.
+   !important beats the v3 'no motion at all' rule: this is the only motion on the site. Layers from tools/split_logo.py. */
+.umark{position:relative;display:block;aspect-ratio:900/777;flex:none}
+.umark img{position:absolute;inset:0;width:100%;height:100%;display:block;margin:0;max-width:none}
+.umark .um-fist,.umark .um-name{transform-origin:49.5% 55.6%}
+.umark .um-name{opacity:0}
+.brand{position:relative;gap:14px}
+.brand .brand-logo{width:78px;height:auto}
+.brand-text strong{font-size:2rem}
+.f-brand .f-logo{width:150px;margin-bottom:16px}
+.brand::after{content:"";position:absolute;left:calc(78px * .495);top:calc(50% + 4px);width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
+  background:radial-gradient(circle,rgba(233,180,58,.55) 0 35%,rgba(233,180,58,.2) 55%,transparent 72%);opacity:0;transform:scale(.3);pointer-events:none;z-index:-1}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .brand:hover .brand-logo,.brand:focus-visible .brand-logo{animation:logo-jab .72s cubic-bezier(.3,.7,.3,1) 1!important}
-  .brand:hover .brand-text,.brand:focus-visible .brand-text{animation:name-knock .72s ease-out 1!important}
-  .brand:hover::after,.brand:focus-visible::after{animation:jab-hit .72s ease-out 1!important}
+  .brand:hover .um-fist,.brand:focus-visible .um-fist,.f-logo:hover .um-fist{animation:fist-punch .85s cubic-bezier(.25,.8,.3,1) 1!important}
+  .brand:hover .um-name,.brand:focus-visible .um-name,.f-logo:hover .um-name{animation:fist-punch .85s cubic-bezier(.25,.8,.3,1) 1,name-flash .85s linear 1!important}
+  .brand:hover .brand-text,.brand:focus-visible .brand-text{animation:name-knock .85s ease-out 1!important}
+  .brand:hover .brand-text strong,.brand:focus-visible .brand-text strong{animation:word-flash .85s linear 1!important}
+  .brand:hover::after,.brand:focus-visible::after{animation:jab-hit .85s ease-out 1!important}
 }
-@keyframes logo-jab{
+@keyframes fist-punch{
   0%{transform:none}
-  14%{transform:translateX(-5px) rotate(-8deg) scale(.96)}
-  26%{transform:translateX(12px) rotate(4deg) scale(1.14)}
-  40%{transform:translateX(-2px) rotate(-3deg) scale(1)}
-  54%{transform:translateX(9px) rotate(3deg) scale(1.1)}
-  70%{transform:translateX(-1px) rotate(-1deg)}
+  14%{transform:scale(.86)}
+  30%{transform:scale(1.95);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+  44%{transform:scale(1.8);filter:drop-shadow(0 5px 7px rgba(0,0,0,.3))}
+  62%{transform:scale(1.85);filter:drop-shadow(0 5px 7px rgba(0,0,0,.3))}
+  82%{transform:scale(1.06)}
   100%{transform:none}
 }
-@keyframes name-knock{0%,24%{transform:none}30%{transform:translateX(5px) rotate(1.5deg)}42%{transform:translateX(-1px)}56%{transform:translateX(4px) rotate(1deg)}70%,100%{transform:none}}
-@keyframes jab-hit{0%,22%{opacity:0;transform:scale(.2)}28%{opacity:1;transform:scale(1)}40%{opacity:0;transform:scale(1.7)}52%{opacity:.9;transform:scale(.8)}66%,100%{opacity:0;transform:scale(1.5)}}
+@keyframes name-flash{0%,22%{opacity:0}30%,66%{opacity:1}86%,100%{opacity:0}}
+@keyframes word-flash{0%,24%{color:inherit}32%,64%{color:#C99418}86%,100%{color:inherit}}
+@keyframes name-knock{0%,26%{transform:none}34%{transform:translateX(6px)}48%{transform:translateX(2px)}64%{transform:translateX(3px)}84%,100%{transform:none}}
+@keyframes jab-hit{0%,24%{opacity:0;transform:scale(.3)}32%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.4)}80%,100%{opacity:0;transform:scale(1.8)}}
 .brand-text{transform-origin:0 60%}
-@media (max-width:700px){.brand::after{left:44px}}
+.umark .um-fist{z-index:2}.umark .um-name{z-index:3}
+@media (max-width:700px){
+  .brand .brand-logo{width:60px}
+  .brand-text strong{font-size:1.6rem}
+  .brand::after{left:calc(60px * .495)}
+  .f-brand .f-logo{width:130px}
+}
 /* free map: our own filled pins (gold = the centre shown on the right) */
 .lmap-box{isolation:isolate;z-index:0}
 .lmap{position:absolute;inset:0;background:var(--map-land)}
